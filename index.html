@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>boringphysics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== TEAL SPLASH SCREEN ==================== -->
+  <div id="splash">
+    <div class="splash-logo">boringphysics</div>
+    <button id="btn-start">start</button>
+  </div>
+
+  <div id="app">
+    <!-- ==================== TOP BAR ==================== -->
+    <header id="top-bar">
+      <div class="bar-group">
+        <div class="brand">
+          <div>
+            <div class="brand-title">boringphysics</div>
+            <div class="brand-sub">3D PBR PHYSICS LAB</div>
+          </div>
+        </div>
+
+        <button id="btn-play" class="btn primary" title="Play / Pause (Space)">
+          <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="play-label">Pause</span>
+        </button>
+        <button id="btn-step" class="btn icon-only" title="Step Single Frame (.)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,5 15,12 5,19" fill="currentColor"/><line x1="18" y1="5" x2="18" y2="19"/></svg>
+        </button>
+        <button id="btn-reset-scene" class="btn icon-only" title="Reset Preset (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+        </button>
+
+        <div class="sep"></div>
+
+        <div class="speed-control" title="Simulation Time Scale">
+          <span>Speed</span>
+          <input id="sim-speed" type="range" min="0.05" max="2.5" step="0.05" value="1" />
+          <span id="sim-speed-val">1.00x</span>
+        </div>
+
+        <div class="sep"></div>
+
+        <button id="btn-presets" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Presets (13)
+        </button>
+
+        <button id="btn-toggle-3d" class="btn small active" title="Switch 3D PBR / 2D CAD Rendering">3D PBR</button>
+
+        <select id="cam-select" class="top-select" title="3D Camera Angle">
+          <option value="cinematic">Cam: Cinematic</option>
+          <option value="side">Cam: Side CAD</option>
+          <option value="low">Cam: Low Hero</option>
+          <option value="follow_car">Follow Buggy</option>
+          <option value="follow_human">Follow Human</option>
+        </select>
+
+        <select id="env-select" class="top-select" title="Planetary Gravity & Atmosphere">
+          <option value="earth">Earth (-9.81 m/s2)</option>
+          <option value="moon">Moon (-1.62 m/s2)</option>
+          <option value="mars">Mars (-3.72 m/s2)</option>
+          <option value="jupiter">Jupiter (-24.79 m/s2)</option>
+          <option value="venus">Venus (-8.87, Dense)</option>
+          <option value="zerog">Microgravity (ISS)</option>
+          <option value="vacuum">Zero-G Vacuum</option>
+        </select>
+      </div>
+
+      <div class="bar-group">
+        <button id="btn-undo" class="btn icon-only" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button id="btn-redo" class="btn icon-only" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+        <button id="btn-clear" class="btn small danger" title="Clear Scene">Clear</button>
+        <div class="sep"></div>
+        <button id="btn-voice-test" class="btn small" title="Trigger Deep Voice AH! Sound Effect">AH! SFX</button>
+        <button id="btn-funny" class="btn small active" title="Toggle Funny Human Voice & Bonk SFX">Voice</button>
+        <button id="btn-sound" class="btn icon-only active" title="Toggle Procedural Audio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+        </button>
+        <button id="btn-features-badge" class="btn small" title="View All 140 Implemented Features">
+          Features <span id="feature-count-pill" class="pill-badge">140</span>
+        </button>
+        <button id="btn-export" class="btn icon-only" title="Export Scene JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button id="btn-import" class="btn icon-only" title="Import Scene JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <input id="import-file" type="file" accept=".json" style="display:none" />
+        <button id="btn-help" class="btn icon-only" title="Keyboard Shortcuts (?)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+        </button>
+        <button id="btn-toggle-side" class="btn icon-only active" title="Toggle Inspector Panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== LEFT TOOL DOCK ==================== -->
+    <nav id="tool-dock" aria-label="Physics Tools">
+      <!-- Core Interaction -->
+      <button class="tool-btn active" data-tool="grab" title="Spring Grab / Select (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-3 6z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="slingshot" title="Impulse Slingshot Launcher (L)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="19" y2="5"/><polyline points="12 5 19 5 19 12"/><circle cx="6" cy="18" r="2.2"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="slice" title="Blade Slice / Cut (X)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.1" y2="15.9"/><line x1="14.5" y1="14.5" x2="20" y2="20"/><line x1="8.1" y1="8.1" x2="12" y2="12"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="erase" title="Erase Body (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11 20"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="measure" title="CAD Tape Measure (M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="8" rx="1"/><line x1="6" y1="8" x2="6" y2="12"/><line x1="10" y1="8" x2="10" y2="11"/><line x1="14" y1="8" x2="14" y2="12"/><line x1="18" y1="8" x2="18" y2="11"/></svg>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <!-- Geometry Spawners -->
+      <button class="tool-btn" data-tool="box" title="Draw Box (B)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="circle" title="Draw Circle / Sphere (C)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="poly" title="Regular Polygon / Hex (P)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 20 8 20 16 12 21 4 16 4 8"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="prism" title="Triangle / Glass Prism">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 4 21 19 3 19"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="freehand" title="Freehand Convex Polygon (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="gear" title="Mechanical Gear / Cog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/></svg>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <!-- Joints & Structures -->
+      <button class="tool-btn" data-tool="pin" title="Pin / Hinge Joint (J)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="spring" title="Damped Hooke Spring (S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 12 6 12 8 6 11 18 14 6 17 18 19 12 21 12"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="rod" title="Rigid Distance Rod">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="5" r="2.2"/><line x1="6.8" y1="17.2" x2="17.2" y2="6.8"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="rope" title="Articulated Chain / Rope">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6c2 10 14 10 16 0" stroke-dasharray="3 2"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="weld" title="Weld / Glue Two Bodies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="8" height="10" rx="1"/><rect x="13" y="7" width="8" height="10" rx="1"/><line x1="9" y1="12" x2="15" y2="12" stroke-width="3"/></svg>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <!-- Multi-Physics Brushes -->
+      <button class="tool-btn" data-tool="fluid" title="SPH Fluid Emitter Brush (W)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7C12 2.7 5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-7-12.3-7-12.3z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="fire" title="Thermal Torch / Ignite (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4-2 6-2 9a4 4 0 0 0 8 0c0-2.5-1.5-4.5-2-6-1 2-2 2-4-3z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="freeze" title="Cryo Freeze Gun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="explode" title="Trigger Blast Explosion (K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.8 8.2 21.5 7 16.8 12 21.5 17 14.8 15.8 12 22 9.2 15.8 2.5 17 7.2 12 2.5 7 9.2 8.2"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="laser" title="Place Optical Laser Emitter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="9" width="7" height="6" rx="1"/><line x1="9" y1="12" x2="22" y2="12"/><polyline points="17 8 22 12 17 16"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="vortex" title="Place Vortex / Gravity Well">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12m-2 0a2 2 0 1 0 4 0a4 4 0 1 0 -8 0a6 6 0 1 0 12 0a8 8 0 1 0 -16 0"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="shatter" title="Fracture Hammer (Shatter)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-3 3-6-6z"/><line x1="12" y1="9" x2="4" y2="17" stroke-width="2.5"/></svg>
+      </button>
+    </nav>
+
+    <!-- ==================== CENTRAL STAGE ==================== -->
+    <main id="stage">
+      <canvas id="sim-canvas-3d"></canvas>
+      <canvas id="sim-canvas"></canvas>
+      <div id="hud-chip">
+        <span>FPS <strong id="hud-fps">60</strong></span>
+        <span>Bodies <strong id="hud-bodies">0</strong></span>
+        <span>Joints <strong id="hud-joints">0</strong></span>
+        <span>Fluid <strong id="hud-fluid">0</strong></span>
+        <span>Solve <strong id="hud-ms">0.0</strong>ms</span>
+      </div>
+    </main>
+
+    <!-- ==================== RIGHT INSPECTOR PANEL ==================== -->
+    <aside id="side-panel">
+      <div class="tab-strip">
+        <button class="tab-btn active" data-tab="create">Create</button>
+        <button class="tab-btn" data-tab="inspect">Inspect</button>
+        <button class="tab-btn" data-tab="world">World</button>
+        <button class="tab-btn" data-tab="view">View</button>
+        <button class="tab-btn" data-tab="data">Data</button>
+        <button class="tab-btn" data-tab="feats">140</button>
+      </div>
+
+      <!-- TAB: CREATE -->
+      <div class="tab-body active" data-tab="create">
+        <div class="section">
+          <div class="section-title">
+            <span>Material (16 Real SI)</span>
+            <span id="active-mat-label" style="color:var(--accent)">steel</span>
+          </div>
+          <div id="material-palette" class="mat-grid"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Quick Spawners</div>
+          <div class="btn-grid">
+            <button class="btn small" data-spawn="vehicle">Vehicle Buggy</button>
+            <button class="btn small" data-spawn="ragdoll">Ragdoll Figure</button>
+            <button class="btn small" data-spawn="softbody">Soft-Body Blob</button>
+            <button class="btn small" data-spawn="cloth">Tearable Cloth</button>
+            <button class="btn small" data-spawn="balloon">Helium Balloon</button>
+            <button class="btn small" data-spawn="magnet">Bar Magnet</button>
+            <button class="btn small" data-spawn="c4">C4 Charge</button>
+            <button class="btn small" data-spawn="prism">Glass Prism</button>
+            <button class="btn small" data-spawn="mirror">Mirror Panel</button>
+            <button class="btn small" data-spawn="conveyor">Conveyor Belt</button>
+            <button class="btn small" data-spawn="fan">Fan Zone</button>
+            <button class="btn small" data-spawn="gravwell">Gravity Well</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Spawn Options</div>
+          <div class="toggle-grid">
+            <div class="toggle-chip" id="opt-static"><span class="toggle-dot"></span>Static / Fixed</div>
+            <div class="toggle-chip" id="opt-snap"><span class="toggle-dot"></span>Snap Grid (0.5m)</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">SPH Fluid Type</div>
+          <select id="fluid-type-select" class="panel-select" style="width:100%">
+            <option value="water">Fresh Water (1000 kg/m3)</option>
+            <option value="oil">Motor Oil (860 kg/m3, viscous)</option>
+            <option value="mercury">Liquid Mercury (13534 kg/m3)</option>
+            <option value="lava">Molten Magma (1350 K, ignites)</option>
+            <option value="acid">Sulfuric Acid (corrosive)</option>
+            <option value="cryo">Liquid Nitrogen (77 K)</option>
+          </select>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Local Storage Snapshot</div>
+          <div class="btn-grid">
+            <button id="btn-quick-save" class="btn small">Quick Save</button>
+            <button id="btn-quick-load" class="btn small">Quick Load</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: INSPECT -->
+      <div class="tab-body" data-tab="inspect">
+        <div id="inspect-content">
+          <div class="empty-state">Click or grab any body on the canvas to inspect its SI mass, inertia, energy, temperature, charge, and special modifiers.</div>
+        </div>
+      </div>
+
+      <!-- TAB: WORLD -->
+      <div class="tab-body" data-tab="world">
+        <div class="section">
+          <div class="section-title">Gravity & Atmosphere</div>
+          <div class="field-row">
+            <label>Gravity Y</label>
+            <input id="w-gy" type="range" min="-30" max="20" step="0.1" value="-9.81" />
+            <span id="w-gy-val" class="field-val">-9.81 m/s2</span>
+          </div>
+          <div class="field-row">
+            <label>Gravity X</label>
+            <input id="w-gx" type="range" min="-20" max="20" step="0.1" value="0" />
+            <span id="w-gx-val" class="field-val">0.00 m/s2</span>
+          </div>
+          <div class="field-row">
+            <label>Air Density</label>
+            <input id="w-air" type="range" min="0" max="15" step="0.05" value="1.225" />
+            <span id="w-air-val" class="field-val">1.23 kg/m3</span>
+          </div>
+          <div class="field-row">
+            <label>Wind X</label>
+            <input id="w-wind" type="range" min="-25" max="25" step="0.5" value="0" />
+            <span id="w-wind-val" class="field-val">0.0 m/s</span>
+          </div>
+          <div class="field-row">
+            <label>Wind Gusts</label>
+            <input id="w-gust" type="range" min="0" max="20" step="0.5" value="0" />
+            <span id="w-gust-val" class="field-val">0.0 m/s</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Global Fluid Pool</div>
+          <div class="toggle-grid" style="margin-bottom:8px">
+            <div class="toggle-chip" id="w-water-en"><span class="toggle-dot"></span>Pool Active</div>
+            <div class="toggle-chip" id="w-ceil-en"><span class="toggle-dot"></span>Arena Ceiling</div>
+          </div>
+          <div class="field-row">
+            <label>Pool Level</label>
+            <input id="w-water-lvl" type="range" min="-5.8" max="4" step="0.1" value="-3.8" />
+            <span id="w-water-val" class="field-val">-3.8 m</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Solver Precision</div>
+          <div class="field-row">
+            <label>Substeps</label>
+            <input id="w-substeps" type="range" min="1" max="8" step="1" value="3" />
+            <span id="w-substeps-val" class="field-val">3</span>
+          </div>
+          <div class="field-row">
+            <label>Vel Iterations</label>
+            <input id="w-iters" type="range" min="2" max="24" step="1" value="10" />
+            <span id="w-iters-val" class="field-val">10</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Multi-Physics Modules</div>
+          <div id="physics-toggles" class="toggle-grid"></div>
+        </div>
+      </div>
+
+      <!-- TAB: VIEW (Overlays) -->
+      <div class="tab-body" data-tab="view">
+        <div class="section">
+          <div class="section-title">Rendering & Visualizers</div>
+          <div id="overlay-toggles" class="toggle-grid"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">Camera</div>
+          <div class="btn-grid">
+            <button id="btn-cam-reset" class="btn small">Reset View</button>
+            <button id="btn-cam-follow" class="btn small">Follow Selected</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">Clear Layers</div>
+          <div class="btn-grid">
+            <button id="btn-clear-fluid" class="btn small">Clear Fluid</button>
+            <button id="btn-clear-lasers" class="btn small">Clear Lasers</button>
+            <button id="btn-clear-zones" class="btn small">Clear Zones</button>
+            <button id="btn-clear-meas" class="btn small">Clear Rulers</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DATA (Telemetry) -->
+      <div class="tab-body" data-tab="data">
+        <div class="section">
+          <div class="section-title">Mechanical Energy Conservation</div>
+          <canvas id="energy-chart" width="280" height="118"></canvas>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#38bdf8"></span>Kinetic</span>
+            <span><span class="legend-dot" style="background:#f5b942"></span>Potential</span>
+            <span><span class="legend-dot" style="background:#38d996"></span>Total</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Live SI Readouts</div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-label">Kinetic E</div><div class="stat-value" id="st-ke">0 J</div></div>
+            <div class="stat-card"><div class="stat-label">Potential E</div><div class="stat-value" id="st-pe">0 J</div></div>
+            <div class="stat-card"><div class="stat-label">Total E</div><div class="stat-value" id="st-te">0 J</div></div>
+            <div class="stat-card"><div class="stat-label">Ang. Mom L</div><div class="stat-value" id="st-L">0</div></div>
+            <div class="stat-card"><div class="stat-label">Momentum Px</div><div class="stat-value" id="st-px">0</div></div>
+            <div class="stat-card"><div class="stat-label">Momentum Py</div><div class="stat-value" id="st-py">0</div></div>
+            <div class="stat-card"><div class="stat-label">Peak Speed</div><div class="stat-value" id="st-vpk">0 m/s</div></div>
+            <div class="stat-card"><div class="stat-label">Peak Impact</div><div class="stat-value" id="st-ipk">0 Ns</div></div>
+            <div class="stat-card"><div class="stat-label">Peak Temp</div><div class="stat-value" id="st-tpk">293 K</div></div>
+            <div class="stat-card"><div class="stat-label">Contacts</div><div class="stat-value" id="st-cnt">0</div></div>
+            <div class="stat-card"><div class="stat-label">Active / Sleep</div><div class="stat-value" id="st-as">0 / 0</div></div>
+            <div class="stat-card"><div class="stat-label">Shatter / Blast</div><div class="stat-value" id="st-sb">0 / 0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: 128 FEATURES -->
+      <div class="tab-body" data-tab="feats">
+        <div class="section">
+          <div class="section-title">
+            <span>Verified Feature Registry</span>
+            <span id="feat-showing" class="pill-badge">140 / 140</span>
+          </div>
+          <input id="feat-search" type="text" placeholder="Filter features (e.g. Magnus, Snell, SPH)..." style="width:100%;margin-bottom:8px;" />
+          <div id="feature-list"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== STATUS BAR ==================== -->
+    <footer id="status-bar">
+      <span id="status-hint">Grab tool: drag dynamic bodies with a Hooke spring, click to inspect, right-drag or middle-drag to pan.</span>
+      <span id="status-coords">x: 0.00m  y: 0.00m  |  Zoom: 100%  |  t: 0.00s</span>
+    </footer>
+  </div>
+
+  <!-- PRESETS MODAL -->
+  <div id="modal-presets" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Curated Physics & Engineering Presets</div>
+        <button class="btn small modal-close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="preset-grid" class="preset-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP / SHORTCUTS MODAL -->
+  <div id="modal-help" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Controls & Keyboard Shortcuts</div>
+        <button class="btn small modal-close">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-grid">
+          <div class="shortcut-row"><span>Play / Pause Simulation</span><span class="kbd">Space</span></div>
+          <div class="shortcut-row"><span>Step Single Frame</span><span class="kbd">.</span></div>
+          <div class="shortcut-row"><span>Reset Current Preset</span><span class="kbd">R</span></div>
+          <div class="shortcut-row"><span>Undo / Redo</span><span><span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Y</span></span></div>
+          <div class="shortcut-row"><span>Pan Camera</span><span>Right / Middle Drag</span></div>
+          <div class="shortcut-row"><span>Zoom Camera</span><span>Mouse Wheel</span></div>
+          <div class="shortcut-row"><span>Drive Vehicle Buggy</span><span><span class="kbd">A</span> / <span class="kbd">D</span> or Arrows</span></div>
+          <div class="shortcut-row"><span>Delete Selected Body</span><span class="kbd">Delete</span></div>
+          <div class="shortcut-row"><span>Spring Grab / Select</span><span class="kbd">V</span></div>
+          <div class="shortcut-row"><span>Slingshot Launcher</span><span class="kbd">L</span></div>
+          <div class="shortcut-row"><span>Blade Slice Cut</span><span class="kbd">X</span></div>
+          <div class="shortcut-row"><span>Box / Circle / Poly</span><span><span class="kbd">B</span> / <span class="kbd">C</span> / <span class="kbd">P</span></span></div>
+          <div class="shortcut-row"><span>Freehand Shape</span><span class="kbd">F</span></div>
+          <div class="shortcut-row"><span>Pin / Spring Joint</span><span><span class="kbd">J</span> / <span class="kbd">S</span></span></div>
+          <div class="shortcut-row"><span>Fluid / Fire / Blast</span><span><span class="kbd">W</span> / <span class="kbd">T</span> / <span class="kbd">K</span></span></div>
+          <div class="shortcut-row"><span>CAD Tape Measure</span><span class="kbd">M</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Scripts loaded in dependency order (works both via file:// and http://) -->
+  <script src="src/core/math.js"></script>
+  <script src="src/core/materials.js"></script>
+  <script src="src/core/audio.js"></script>
+  <script src="src/core/physics.js"></script>
+  <script src="src/core/renderer.js"></script>
+  <script src="src/core/presets.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="src/core/features.js"></script>
+  <script src="src/core/renderer3d.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
